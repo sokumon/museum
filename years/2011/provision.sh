@@ -99,8 +99,12 @@ mysql -u root erpnext -e "DROP TABLE IF EXISTS __DocTypeCache"
 mysql -u root erpnext -e "CREATE TABLE __DocTypeCache (name VARCHAR(120), modified DATETIME, content TEXT, server_code_compiled TEXT)"
 mysql -u root erpnext -e "UPDATE tabProfile SET password = PASSWORD('admin') WHERE name = 'Administrator'"
 
+# 7. The shop every year opens on: Chronos Trading Co. (seed/2011.sql,
+#    copied to /museum/seed.sql by the runner).
+mysql -u root erpnext < /museum/seed.sql
+
 mysqladmin -u root shutdown
 while [ -S /var/lib/mysql/mysql.sock ]; do sleep 1; done
 
-# 7. Keep a clean copy. Reset is: replace state with pristine.
+# 8. Keep a clean copy. Reset is: replace state with pristine.
 cp -a $STATE $PRISTINE
