@@ -83,3 +83,18 @@ INSERT INTO `tabRV Detail` (name, creation, modified, modified_by, owner, docsta
 ('INV-00003-1', NOW(), NOW(), 'Administrator', 'Administrator', 0, 'INV-00003', 'entries', 'Receivable Voucher', 1, 'CUCKOO-CLOCK',    'Cuckoo Clock',    'Carved cuckoo clock',           'Default', 'Nos',  1, 4800, 4800, 4800, 4800, 4800, 4800),
 ('INV-00004-1', NOW(), NOW(), 'Administrator', 'Administrator', 0, 'INV-00004', 'entries', 'Receivable Voucher', 1, 'PENDULUM',        'Pendulum',        'Brass pendulum, spare part',    'Default', 'Nos',  5,  350,  350, 1750,  350,  350, 1750),
 ('INV-00005-1', NOW(), NOW(), 'Administrator', 'Administrator', 0, 'INV-00005', 'entries', 'Receivable Voucher', 1, 'WALL-CLOCK',      'Wall Clock',      'Round wall clock, 30 cm',       'Default', 'Nos',  3, 1200, 1200, 3600, 1200, 1200, 3600);
+
+-- The home page feed. Saving an invoice in 2011 adds a Feed row
+-- (event_updates.update_feed); the rows above went in by SQL, so add them here,
+-- with the subject and colour update_feed uses for a Receivable Voucher.
+DELETE FROM tabFeed WHERE doc_type = 'Receivable Voucher' AND doc_name IN ('INV-00001', 'INV-00002', 'INV-00003', 'INV-00004', 'INV-00005');
+INSERT INTO tabFeed (name, creation, modified, modified_by, owner, docstatus, doc_type, doc_name, color, subject) VALUES
+('FEED-INV-00001', '2011-06-08 10:00:00', '2011-06-08 10:00:00', 'Administrator', 'Administrator', 0, 'Receivable Voucher', 'INV-00001', '#4169E1', 'To Hari Lal & Sons for INR 4900.0'),
+('FEED-INV-00002', '2011-06-09 10:00:00', '2011-06-09 10:00:00', 'Administrator', 'Administrator', 0, 'Receivable Voucher', 'INV-00002', '#4169E1', 'To Meridian Watch Works for INR 1800.0'),
+('FEED-INV-00003', '2011-06-10 10:00:00', '2011-06-10 10:00:00', 'Administrator', 'Administrator', 0, 'Receivable Voucher', 'INV-00003', '#4169E1', 'To Blue Lagoon Clocks for INR 4800.0'),
+('FEED-INV-00004', '2011-06-13 10:00:00', '2011-06-13 10:00:00', 'Administrator', 'Administrator', 0, 'Receivable Voucher', 'INV-00004', '#4169E1', 'To Sundial Supply Co. for INR 1750.0'),
+('FEED-INV-00005', '2011-06-14 10:00:00', '2011-06-14 10:00:00', 'Administrator', 'Administrator', 0, 'Receivable Voucher', 'INV-00005', '#4169E1', 'To Pendulum & Co. for INR 3600.0');
+
+-- The home page banner: the shop's name instead of "Banner Comes Here",
+-- in the same style as the placeholder.
+UPDATE tabSingles SET value = '<div style="padding: 8px; color: #DDD; font-size: 20px;">Chronos Trading Co.</div>' WHERE doctype = 'Control Panel' AND field = 'client_name';
