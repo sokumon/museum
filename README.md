@@ -11,6 +11,7 @@ Status: specification. Nothing is built yet. Start with [SPEC.md](SPEC.md).
 | [SPEC.md](SPEC.md) | What the museum is, the decisions behind it, and how the pieces fit |
 | [specs/year-recipe.md](specs/year-recipe.md) | The contract every year's folder follows, and its two runners |
 | [specs/years.md](specs/years.md) | The sixteen exhibits: versions and period stack for each year |
+| [specs/evidence.md](specs/evidence.md) | The period stack, year by year, with the repository files that prove each fact |
 | [specs/year-2011.md](specs/year-2011.md) | The first exhibit to build, in detail |
 | [specs/curator.md](specs/curator.md) | Waking, sleeping, resetting and queueing years |
 | [specs/routing.md](specs/routing.md) | Serving every year under `/<year>/` from one host |

@@ -1,6 +1,6 @@
 # The sixteen exhibits
 
-Each year is the last stable release of Frappe and ERPNext from that year; 2011 is the first commits. The stack columns come from the period repositories (CI configs, requirements, installers). "inferred" marks a reasoned guess; `?` marks what the repos do not say. Each year's `STACK.md` carries the evidence file by file.
+Each year is the last stable release of Frappe and ERPNext from that year; 2011 is the first commits. The stack columns come from the period repositories (CI configs, requirements, installers). "inferred" marks a reasoned guess; `?` marks what the repos do not say. The file-by-file evidence is in [evidence.md](evidence.md); each year's `STACK.md` carries its own.
 
 | Year | frappe / erpnext | OS | Python | Database | Node | Web/app server | Jobs | Cache, realtime |
 |---|---|---|---|---|---|---|---|---|
