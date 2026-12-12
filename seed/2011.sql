@@ -22,6 +22,30 @@ UPDATE tabDefaultValue SET defvalue = 'Chronos Trading Co.' WHERE parent = 'Cont
 UPDATE tabDefaultValue SET defvalue = '2011-2012' WHERE parent = 'Control Panel' AND defkey = 'fiscal_year';
 UPDATE tabDefaultValue SET defvalue = 'INR' WHERE parent = 'Control Panel' AND defkey = 'currency';
 UPDATE tabDefaultValue SET defvalue = 'Nos' WHERE parent = 'Control Panel' AND defkey = 'stock_uom';
+UPDATE tabDefaultValue SET defvalue = 'FIFO' WHERE parent = 'Control Panel' AND defkey = 'valuation_method';
+
+-- What the "Please Complete Your Registration" dialog saves (Setup Control
+-- setup_account), written directly because that code dates the fiscal year
+-- from today. Then mark registration done so the dialog stops appearing.
+DELETE FROM tabSingles WHERE doctype = 'Manage Account' AND field IN ('current_fiscal_year', 'default_company', 'default_currency', 'default_valuation_method', 'default_currency_format', 'default_stock_uom', 'so_required', 'dn_required', 'po_required', 'pr_required', 'emp_created_by');
+INSERT INTO tabSingles (doctype, field, value) VALUES
+('Manage Account', 'current_fiscal_year', '2011-2012'),
+('Manage Account', 'default_company', 'Chronos Trading Co.'),
+('Manage Account', 'default_currency', 'INR'),
+('Manage Account', 'default_valuation_method', 'FIFO'),
+('Manage Account', 'default_currency_format', 'Lacs'),
+('Manage Account', 'default_stock_uom', 'Nos'),
+('Manage Account', 'so_required', 'No'),
+('Manage Account', 'dn_required', 'No'),
+('Manage Account', 'po_required', 'No'),
+('Manage Account', 'pr_required', 'No'),
+('Manage Account', 'emp_created_by', 'Naming Series');
+UPDATE tabSingles SET value = 'Lacs' WHERE doctype = 'Control Panel' AND field = 'currency_format';
+UPDATE tabSingles SET value = 'Chronos Trading Co.' WHERE doctype = 'Control Panel' AND field = 'company_name';
+
+DELETE FROM tabDefaultValue WHERE parent = 'Control Panel' AND defkey = 'registration_complete';
+INSERT INTO tabDefaultValue (name, creation, modified, modified_by, owner, docstatus, parent, parenttype, parentfield, defkey, defvalue)
+VALUES ('DEF-CHRONOS-1', NOW(), NOW(), 'Administrator', 'Administrator', 0, 'Control Panel', 'Control Panel', 'system_defaults', 'registration_complete', '1');
 
 -- Customers.
 DELETE FROM tabCustomer WHERE name IN ('Hari Lal & Sons', 'Meridian Watch Works', 'Blue Lagoon Clocks', 'Sundial Supply Co.', 'Pendulum & Co.');
