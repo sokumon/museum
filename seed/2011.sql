@@ -3,6 +3,11 @@
 -- Receivable Voucher (the 2011 name for a Sales Invoice) per customer.
 -- Safe to run twice: every row is deleted before it is inserted.
 
+-- Run as a self-hosted install. master.sql comes from erpnext.com's hosted
+-- service, where sync_with_gateway = 1 sends logged-out visitors to
+-- https://www.erpnext.com and makes logout call erpnext.com's own SSO code.
+UPDATE tabSingles SET value = '0' WHERE doctype = 'Control Panel' AND field = 'sync_with_gateway';
+
 -- The company and its fiscal year (April to March).
 DELETE FROM tabCompany WHERE name = 'Chronos Trading Co.';
 INSERT INTO tabCompany (name, creation, modified, modified_by, owner, docstatus, company_name, abbr, default_currency)
