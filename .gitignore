@@ -1,0 +1,3 @@
+# Each runner puts seed/<year>.sql at /museum/seed.sql inside the year,
+# which can leave an empty mount-point file in the year folder.
+years/*/seed.sql
