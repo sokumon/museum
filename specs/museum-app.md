@@ -28,4 +28,4 @@ Whitelisted methods that forward to the curator socket: `museum.api.travel(year)
 
 ## Frontend
 
-Vue 3 + frappe-ui, served by the app as a single page at `/`. Semantic tokens only, light and dark themes, the keyframes and components from the prototype (`YearFlip`, `YearRuler`, `StackPanel`, `CommitTicker`). The mini ruler is a separate plain-JS file, `corner.js`.
+Vue 3 + frappe-ui, served by the app as a single page at `/`. Semantic tokens only, light and dark themes, the keyframes and components from the prototype (`YearFlip`, `YearRuler`, `StackPanel`, `CommitTicker`). The island over each year is a separate self-contained script, `inside.js` (see routing.md, "The island").

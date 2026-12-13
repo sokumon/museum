@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Button } from 'frappe-ui'
 import RulerTape from './RulerTape.vue'
 import { FIRST, LAST } from '../data'
 
@@ -28,7 +29,7 @@ function blur(e: FocusEvent) {
 
 // Focus follows the shape: opening moves it onto the ruler, closing brings it
 // back to the year, so it is never left on a hidden layer.
-const yearBtn = ref<HTMLButtonElement>()
+const yearBtn = ref<{ $el: HTMLElement }>()
 const tape = ref<{ $el: HTMLElement }>()
 const openLayer = ref<HTMLElement>()
 function openRuler() {
@@ -36,7 +37,7 @@ function openRuler() {
   nextTick(() => tape.value?.$el.focus())
 }
 watch(expanded, (now) => {
-  if (!now && openLayer.value?.contains(document.activeElement)) nextTick(() => yearBtn.value?.focus())
+  if (!now && openLayer.value?.contains((openLayer.value.getRootNode() as Document | ShadowRoot).activeElement)) nextTick(() => yearBtn.value?.$el.focus())
 })
 
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -61,7 +62,9 @@ function step(d: number) {
 // not also walk the visitor out of the year.
 function key(e: KeyboardEvent) {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
-  if ((e.target as HTMLElement)?.closest('input,textarea,select,[contenteditable],[role=slider],[role=grid],[role=listbox],[role=menu],[role=dialog],[role=alertdialog],dialog,.modal')) return
+  // composedPath()[0]: on a year's page the island lives in a shadow root,
+  // where e.target is only the host.
+  if ((e.composedPath()[0] as HTMLElement)?.closest?.('input,textarea,select,[contenteditable],[role=slider],[role=grid],[role=listbox],[role=menu],[role=dialog],[role=alertdialog],dialog,.modal')) return
   const d = e.key === 'ArrowRight' || e.key === ']' ? 1 : e.key === 'ArrowLeft' || e.key === '[' ? -1 : 0
   if (d) { e.preventDefault(); step(d) }
   if (e.key === 'Escape') opened.value ? (opened.value = false) : emit('leave')
@@ -86,9 +89,10 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', key); clearTimeout
           :aria-label="target > FIRST ? `Go to ${target - 1}` : 'No earlier year'" aria-keyshortcuts="ArrowLeft [" @click="step(-1)">
           <span class="lucide-chevron-left size-4" aria-hidden="true" />
         </button>
-        <button ref="yearBtn" type="button"
-          class="h-8 rounded-full px-2.5 text-lg font-semibold tracking-[-0.01em] transition-[background-color,transform] duration-150 ease-out [@media(hover:hover)]:hover:bg-black/[.05] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-outline-gray-4"
-          :aria-label="`${target}. Open the year ruler`" @click="openRuler">{{ target }}</button>
+        <!-- The pill keeps the island's round shape and the year's weight. -->
+        <Button ref="yearBtn" variant="ghost" size="md" :label="String(target)"
+          class="!rounded-full !text-lg !font-semibold tracking-[-0.01em] text-ink-gray-9 active:scale-[0.96]"
+          :aria-label="`${target}. Open the year ruler`" @click="openRuler" />
         <button type="button" :disabled="target >= LAST"
           class="grid size-8 place-items-center rounded-full text-ink-gray-6 transition-[background-color,color,transform] duration-150 ease-out [@media(hover:hover)]:hover:bg-black/[.05] [@media(hover:hover)]:hover:text-ink-gray-9 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-outline-gray-4"
           :aria-label="target < LAST ? `Go to ${target + 1}` : 'No later year'" aria-keyshortcuts="ArrowRight ]" @click="step(1)">

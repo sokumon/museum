@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import DesktopNote from './components/DesktopNote.vue'
 
 // Keyframes for the ticker and the warp. A prototype ships no CSS files,
 // so they are added once here.
@@ -34,5 +35,6 @@ if (typeof document !== 'undefined' && !document.getElementById('museum-keyframe
   <!-- No toolbar: the lobby is the home, and every other page has breadcrumbs back. -->
   <div class="flex min-h-screen w-full flex-col bg-surface-base text-ink-gray-9">
     <RouterView />
+    <DesktopNote />
   </div>
 </template>

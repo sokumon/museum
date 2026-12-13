@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :host { @apply text-ink-gray-8; }
+}
+
+/* The period page's inherited text styles stop at the host. */
+:host {
+  all: initial;
+  font-family: 'InterVar', 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

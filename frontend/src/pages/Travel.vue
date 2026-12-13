@@ -7,6 +7,7 @@ import YearFlip from '../components/YearFlip.vue'
 import { useDemoState } from 'sketch:variants'
 import { byYear, liveYears, LAST, CAPACITY, COMPANY } from '../data'
 import { eraOf } from '../lib/eras'
+import { enterYear } from '../lib/links'
 import { rememberYear } from '../lib/lastYear'
 import { stackOf } from '../lib/stacks'
 import { HAPPENED, FRAPPE, WELCOME } from '../lib/happened'
@@ -102,7 +103,7 @@ function copyLogin() {
       <span>· password</span><span class="text-ink-gray-8">admin</span>
     </p>
     <p class="mt-8 max-w-[52ch] text-p-lg text-ink-gray-6 [animation:museum-rise_.5s_cubic-bezier(.23,1,.32,1)_both] motion-reduce:[animation:none] [animation-delay:160ms]">{{ WELCOME[y] }} Anything you change is undone when {{ y }} next sleeps.</p>
-    <Button variant="solid" theme="gray" size="lg" :label="`Step inside ${y}`" icon-right="lucide-arrow-right" :route="`/inside/${y}`"
+    <Button variant="solid" theme="gray" size="lg" :label="`Step inside ${y}`" icon-right="lucide-arrow-right" @click="enterYear(y)"
       class="mt-8 self-start transition-transform duration-150 ease-out active:scale-[0.97] [animation:museum-rise_.5s_cubic-bezier(.23,1,.32,1)_both] motion-reduce:[animation:none] [animation-delay:240ms]" />
   </div>
 

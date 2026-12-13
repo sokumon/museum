@@ -5,6 +5,7 @@ import { Button, Dropdown, useColorScheme } from 'frappe-ui'
 import { useRouter } from 'vue-router'
 import { useDemoState } from 'sketch:variants'
 import { FIRST, LAST } from '../data'
+import { enterYear } from '../lib/links'
 import YearRuler from '../components/YearRuler.vue'
 import YearRulerV from '../components/YearRulerV.vue'
 import YearWheel from '../components/YearWheel.vue'
@@ -198,7 +199,7 @@ const themeMenu = computed(() =>
         <Button variant="solid" theme="gray" size="lg" label="Step in" icon-right="lucide-arrow-right" :route="`/travel/${year}`"
           class="align-middle transition-transform duration-150 ease-out active:scale-[0.97]" :class="picker === 'split' && cta === 'Right' ? 'lg:hidden' : ''" />
         <!-- The other door: the whole history in order, one year at a time. -->
-        <Button v-if="picker === 'split'" variant="ghost" theme="gray" size="lg" label="Walk through all 16 years" route="/inside/2011?tour"
+        <Button v-if="picker === 'split'" variant="ghost" theme="gray" size="lg" label="Walk through all 16 years" @click="enterYear(FIRST, true)"
           class="ml-2 align-middle transition-transform duration-150 ease-out active:scale-[0.97]" :class="cta === 'Right' ? 'lg:hidden' : ''" />
       </div>
     </div>
@@ -217,7 +218,7 @@ const themeMenu = computed(() =>
         <div class="flex flex-col items-start gap-1">
           <Button variant="solid" theme="gray" size="lg" label="Step in" icon-right="lucide-arrow-right" :route="`/travel/${year}`"
             class="transition-transform duration-150 ease-out active:scale-[0.97]" />
-          <Button variant="ghost" theme="gray" size="lg" label="Walk through all 16 years" route="/inside/2011?tour"
+          <Button variant="ghost" theme="gray" size="lg" label="Walk through all 16 years" @click="enterYear(FIRST, true)"
             class="-ml-3 transition-transform duration-150 ease-out active:scale-[0.97]" />
         </div>
       </div>
