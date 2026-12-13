@@ -1,0 +1,18 @@
+# Why: PyMySQL always connects over TCP, and Frappe 10 hard-codes MariaDB's
+# default port, 3306, which every later year would also want. Years share the
+# host network, so read the port from db_port in the config, as Frappe 11 does.
+--- a/frappe/database.py	2026-12-13 13:44:09.699306843 +0000
++++ b/frappe/database.py	2026-12-13 13:44:09.718480952 +0000
+@@ -80,10 +80,10 @@
+ 
+ 		if usessl:
+ 			self._conn = pymysql.connect(self.host, self.user or '', self.password or '',
+-				charset='utf8mb4', use_unicode = True, ssl=self.ssl, conv = conversions)
++				port=int(frappe.conf.db_port or 3306), charset='utf8mb4', use_unicode = True, ssl=self.ssl, conv = conversions)
+ 		else:
+ 			self._conn = pymysql.connect(self.host, self.user or '', self.password or '',
+-				charset='utf8mb4', use_unicode = True, conv = conversions)
++				port=int(frappe.conf.db_port or 3306), charset='utf8mb4', use_unicode = True, conv = conversions)
+ 
+ 		# MYSQL_OPTION_MULTI_STATEMENTS_OFF = 1
+ 		# # self._conn.set_server_option(MYSQL_OPTION_MULTI_STATEMENTS_OFF)
