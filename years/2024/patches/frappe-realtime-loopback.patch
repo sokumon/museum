@@ -1,0 +1,12 @@
+# Why: realtime/index.js listens on every interface. Years bind to loopback
+# only (specs/year-recipe.md), so it listens on 127.0.0.1 at the same port.
+--- a/realtime/index.js	2026-12-13 17:39:11.458254538 +0000
++++ b/realtime/index.js	2026-12-13 17:39:11.465935396 +0000
+@@ -60,6 +60,6 @@
+ 
+ let uds = conf.socketio_uds;
+ let port = conf.socketio_port;
+-server.listen(uds || port, () => {
++server.listen(uds || port, "127.0.0.1", () => {
+ 	console.log("Realtime service listening on: ", uds || port);
+ });
