@@ -1,0 +1,33 @@
+# The Python modules install_erpnext.py (v3.4.3) installs, unpinned there.
+# Pinned here to the last release before the tag date, 31 December 2013,
+# so a 2013 install still gets 2013 code. pytz is pinned by the installer.
+chardet==2.2.1
+cssmin==0.2.0
+dropbox==2.0.0
+google-api-python-client==1.2
+gunicorn==18.0
+httplib2==0.8
+Jinja2==2.7.1
+markdown2==2.1.0
+MarkupSafe==0.18
+# mysql-python is not here: it comes from yum (python27-MySQL-python 1.2.3).
+# The installer's unpinned "pip install mysql-python" keeps an installed copy.
+# From pip, 1.2.4 fetches distribute over plain http (PyPI refuses it now), and
+# 1.2.5 breaks the 2013 code (a single query argument is no longer accepted).
+pygeoip==0.3.0
+python-dateutil==2.2
+python-memcached==1.53
+pytz==2013d
+requests==2.1.0
+six==1.4.1
+slugify==0.0.1
+termcolor==1.1.0
+Werkzeug==0.9.4
+semantic_version==2.2.2
+GitPython==0.3.2.RC1
+
+# What those pull in, pinned the same way.
+gitdb==0.5.4
+async==0.6.1
+smmap==0.8.2
+python-gflags==2.0
