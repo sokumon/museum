@@ -31,7 +31,10 @@ class Index(BaseHTTPRequestHandler):
     def do_GET(self):
         parts = self.path.strip("/").split("/")
         try:
-            if parts[0] == "simple" and len(parts) == 2:
+            if parts == ["simple"]:
+                # Old pips fetch the index root first; an empty page will do.
+                self.send(200, "text/html", b"<html><body></body></html>")
+            elif parts[0] == "simple" and len(parts) == 2:
                 self.send(200, "text/html", self.listing(parts[1]))
             elif parts[0] == "files":
                 # /files/<path on files.pythonhosted.org>
