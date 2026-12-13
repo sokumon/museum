@@ -13,6 +13,7 @@ This index answers both, over plain http on loopback, using the host's TLS.
 
 Inside a year:  pip install --index-url http://127.0.0.1:9900/simple/ ...
 """
+import html
 import json
 import sys
 import urllib.request
@@ -53,8 +54,12 @@ class Index(BaseHTTPRequestHandler):
             for f in files:
                 if f["upload_time"] < CUTOFF:
                     path = f["url"].split("files.pythonhosted.org/", 1)[1]
-                    links.append('<a href="/files/%s#sha256=%s">%s</a><br>'
-                                 % (path, f["digests"]["sha256"], f["filename"]))
+                    # pip 9+ skips files whose Python requirement doesn't match,
+                    # as PyPI's own index tells it to.
+                    requires = f.get("requires_python") or ""
+                    attr = ' data-requires-python="%s"' % html.escape(requires) if requires else ""
+                    links.append('<a href="/files/%s#sha256=%s"%s>%s</a><br>'
+                                 % (path, f["digests"]["sha256"], attr, f["filename"]))
         return ("<html><body>%s</body></html>" % "\n".join(links)).encode()
 
     def send(self, code, content_type, body):
