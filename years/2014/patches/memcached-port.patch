@@ -1,0 +1,14 @@
+# Why: 2014 hard-codes memcached at localhost:11211, which 2012 uses. Years
+# share the host network, so 2014 moves to 9116 (its port + 102; 9114 is
+# gunicorn and 9115 Redis). Nothing else changes.
+--- a/frappe/__init__.py	2026-12-13 09:50:52.204177066 +0000
++++ b/frappe/__init__.py	2026-12-13 09:50:52.207356910 +0000
+@@ -151,7 +151,7 @@
+ 	global _memc
+ 	if not _memc:
+ 		from frappe.memc import MClient
+-		_memc = MClient(['localhost:11211'])
++		_memc = MClient(['localhost:9116'])
+ 	return _memc
+ 
+ def get_traceback():
