@@ -1,0 +1,256 @@
+#!/bin/sh
+# 2015: Frappe 6 and ERPNext 6 as a bench, on Ubuntu 14.04 with MariaDB 10.0.
+# New since 2014: realtime through a Node socket.io server, three Redis
+# instances (cache, async broker, Celery broker) and no more memcached.
+# Runs as root inside the Ubuntu 14.04 root filesystem, once, at build time.
+# Needs lib/pypi-before.py and lib/npm-before.py running on the host
+# (build-time only), for Python and npm packages as of pypi-date.
+set -e
+
+PORT=${MUSEUM_PORT:-9015}
+GUNICORN_PORT=9115
+REDIS_CACHE_PORT=9215
+REDIS_ASYNC_PORT=9315
+REDIS_CELERY_PORT=9415
+SOCKETIO_PORT=9515
+FRAPPE=v6.16.4
+ERPNEXT=v6.15.1
+MARIADB=10.0.23
+NODE=0.12.9
+PDFKIT=48dba3d1de5a067f30f6a4a7b779d028837139b7
+PYPI=http://127.0.0.1:9900/simple/
+NPM=http://127.0.0.1:9901/
+BENCH=/home/frappe/frappe-bench
+STATE=/var/lib/museum/state
+PRISTINE=/var/lib/museum/pristine
+export DEBIAN_FRONTEND=noninteractive
+
+# 1. Ubuntu 14.04 packages, and MariaDB 10.0 from MariaDB's repository as
+#    bench's setup_frappe.sh did (2015 mirrors are gone; archive.mariadb.org
+#    keeps the builds), pinned above Ubuntu's own MySQL client libraries.
+echo "deb http://archive.mariadb.org/mariadb-$MARIADB/repo/ubuntu trusty main" > /etc/apt/sources.list.d/mariadb.list
+cat > /etc/apt/preferences.d/mariadb <<PIN
+Package: *
+Pin: origin archive.mariadb.org
+Pin-Priority: 1000
+PIN
+apt-get update
+# Package scripts that add system users call chfn, which fails without a real
+# root (PAM); it only sets the user's full name, so skip it.
+ln -sf /bin/true /usr/bin/chfn
+# What bench's setup_frappe.sh installed on Ubuntu (minus postfix, ntp, vim,
+# screen, htop, wkhtmltopdf), plus Pillow's image libraries.
+apt-get install -y --force-yes python-dev python-setuptools python-pip build-essential \
+    mariadb-server mariadb-common libmariadbclient-dev libxslt1.1 libxslt1-dev \
+    redis-server libssl-dev nginx supervisor curl patch \
+    libjpeg8-dev zlib1g-dev libfreetype6-dev liblcms2-dev libwebp-dev
+
+# 2. Node 0.12, which bench installed from NodeSource's setup_0.12. The same
+#    release from nodejs.org.
+curl -sSL https://nodejs.org/dist/v$NODE/node-v$NODE-linux-x64.tar.gz | tar xz -C /usr/local --strip-components=1
+
+# 3. The bench, as bench init made it: a virtualenv from that year's
+#    virtualenv, apps/, sites/, logs/, config/. Every pip uses the
+#    date-limited index (plain http on loopback, so mark it trusted).
+export PIP_INDEX_URL=$PYPI PIP_TRUSTED_HOST=127.0.0.1
+rm -rf $BENCH
+mkdir -p $BENCH/apps $BENCH/sites $BENCH/logs $BENCH/config
+cd $BENCH
+# Ubuntu 14.04's pip (1.5) won't download over plain http, so fetch the
+# last 2015 virtualenv with curl; the pip it brings (7.x) will.
+VENV=$(curl -s ${PYPI}virtualenv/ | grep -o 'files/[^#"]*virtualenv-13.1.2.tar.gz' | head -1)
+curl -sS http://127.0.0.1:9900/$VENV | tar xz -C /tmp
+python /tmp/virtualenv-13.1.2/virtualenv.py env
+
+# 4. The apps. frappe's requirements.txt names its pdfkit fork by git; that
+#    commit's tarball instead. Python modules resolve as of pypi-date.
+curl -sSL https://codeload.github.com/frappe/frappe/tar.gz/$FRAPPE | (mkdir apps/frappe && tar xz -C apps/frappe --strip-components=1)
+curl -sSL https://codeload.github.com/frappe/erpnext/tar.gz/$ERPNEXT | (mkdir apps/erpnext && tar xz -C apps/erpnext --strip-components=1)
+for p in /museum/patches/*.patch; do
+    patch -p1 -d apps/frappe < $p
+done
+curl -sSL -o /tmp/MySQL-python-1.2.5-patched.tar.gz https://github.com/frappe/MySQLdb1/archive/MySQLdb-1.2.5-patched.tar.gz
+curl -sSL -o /tmp/pdfkit.tar.gz https://github.com/frappe/python-pdfkit/archive/$PDFKIT.tar.gz
+sed "s|^-e git+https://github.com/frappe/python-pdfkit.git#egg=pdfkit|/tmp/pdfkit.tar.gz|" apps/frappe/requirements.txt > /tmp/requirements.txt
+env/bin/pip install /tmp/MySQL-python-1.2.5-patched.tar.gz
+env/bin/pip install -r /tmp/requirements.txt
+# In order, as bench's install_app did: erpnext requires frappe.
+env/bin/pip install -e apps/frappe
+env/bin/pip install -e apps/erpnext
+printf 'frappe\nerpnext\n' > sites/apps.txt
+
+# 5. socket.io and its friends, as bench's setup_socketio ran npm install.
+# One dependency (xmlhttprequest, for socket.io's client) comes straight from
+# a GitHub tarball; Node 0.12's built-in CA list can't verify GitHub today,
+# Ubuntu's can.
+npm install --registry $NPM --cafile /etc/ssl/certs/ca-certificates.crt socket.io redis express superagent cookie
+
+# 6. Config, as bench made it: three Redis instances on their own ports.
+cat > sites/common_site_config.json <<JSON
+{
+ "cache_redis_server": "redis://localhost:$REDIS_CACHE_PORT",
+ "async_redis_server": "redis://localhost:$REDIS_ASYNC_PORT",
+ "celery_broker": "redis://localhost:$REDIS_CELERY_PORT",
+ "auto_update": false
+}
+JSON
+cat > config/redis_cache.conf <<REDIS
+dbfilename redis_cache_dump.rdb
+pidfile redis_cache.pid
+port $REDIS_CACHE_PORT
+bind 127.0.0.1
+maxmemory 50mb
+maxmemory-policy allkeys-lru
+save ""
+appendonly no
+REDIS
+cat > config/redis_async_broker.conf <<REDIS
+dbfilename redis_async_broker.rdb
+pidfile redis_async_broker.pid
+port $REDIS_ASYNC_PORT
+bind 127.0.0.1
+REDIS
+cat > config/redis_celery_broker.conf <<REDIS
+dbfilename redis_celery_broker.rdb
+pidfile redis_celery_broker.pid
+port $REDIS_CELERY_PORT
+bind 127.0.0.1
+REDIS
+
+# 7. MariaDB: data in the state folder, no network, socket only. The image's
+#    /etc/hosts is empty. The pid file is per year: mysqld_safe won't start
+#    next to another mysqld with the same one.
+echo "127.0.0.1 localhost" > /etc/hosts
+cat > /etc/mysql/conf.d/museum.cnf <<CNF
+[mysqld]
+datadir=$STATE/mysql
+skip-networking
+pid-file=/var/run/mysqld/mysqld-2015.pid
+character-set-client-handshake = FALSE
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+innodb-file-format = barracuda
+innodb-file-per-table = 1
+innodb-large-prefix = 1
+
+[mysql]
+default-character-set = utf8mb4
+
+[mysqld_safe]
+skip-syslog
+log-error=$STATE/mysqld.err
+CNF
+rm -rf $STATE $PRISTINE
+mkdir -p $STATE /var/run/mysqld
+chown mysql:mysql /var/run/mysqld
+rm -f /var/run/mysqld/mysqld.sock
+mysql_install_db --user=mysql --datadir=$STATE/mysql
+chown -R mysql:mysql $STATE
+mysqld_safe &
+while [ ! -S /var/run/mysqld/mysqld.sock ]; do sleep 1; done
+mysqladmin -u root password root
+# If a later step fails, stop the servers so the build ends instead of hanging.
+trap 'mysqladmin -u root -proot shutdown 2>/dev/null; pkill redis-server; exit 1' EXIT
+
+# 8. The site, as bench new-site did, then ERPNext on it, then the assets.
+redis-server config/redis_cache.conf --daemonize yes
+redis-server config/redis_async_broker.conf --daemonize yes
+redis-server config/redis_celery_broker.conf --daemonize yes
+cd $BENCH/sites
+FRAPPE_CMD="../env/bin/python -m frappe.utils.bench_helper frappe"
+$FRAPPE_CMD new-site chronos --mariadb-root-password root --admin-password admin
+echo chronos > currentsite.txt
+$FRAPPE_CMD --site chronos install-app erpnext
+$FRAPPE_CMD build
+
+# 9. The shop every year opens on: Chronos Trading Co. (seed/2015.py,
+#    copied to /museum/seed.py by the runner).
+../env/bin/python /museum/seed.py
+
+mysqladmin -u root -proot shutdown
+while [ -S /var/run/mysqld/mysqld.sock ]; do sleep 1; done
+pkill redis-server || true
+trap - EXIT
+
+# 10. Production, as bench setup production did: supervisor runs gunicorn,
+#     the Celery worker and beat, the Redis instances and node socketio;
+#     nginx serves assets, proxies /socket.io to node and the rest to gunicorn.
+cat > /etc/supervisor/conf.d/frappe.conf <<SUP
+[program:frappe-web]
+command=$BENCH/env/bin/gunicorn -b 127.0.0.1:$GUNICORN_PORT -w 2 -t 120 frappe.app:application
+directory=$BENCH/sites
+stdout_logfile=$BENCH/logs/web.log
+stderr_logfile=$BENCH/logs/web.error.log
+
+[program:frappe-worker]
+command=$BENCH/env/bin/python -m frappe.celery_app worker
+directory=$BENCH/sites
+stdout_logfile=$BENCH/logs/worker.log
+stderr_logfile=$BENCH/logs/worker.error.log
+
+[program:frappe-workerbeat]
+command=$BENCH/env/bin/python -m frappe.celery_app beat -s beat.schedule
+directory=$BENCH/sites
+stdout_logfile=$BENCH/logs/workerbeat.log
+stderr_logfile=$BENCH/logs/workerbeat.error.log
+
+[program:redis-cache]
+command=redis-server $BENCH/config/redis_cache.conf
+directory=$BENCH/sites
+
+[program:redis-async-broker]
+command=redis-server $BENCH/config/redis_async_broker.conf
+directory=$BENCH/sites
+
+[program:redis-celery-broker]
+command=redis-server $BENCH/config/redis_celery_broker.conf
+directory=$BENCH/sites
+
+[program:node-socketio]
+command=/usr/local/bin/node $BENCH/apps/frappe/socketio.js
+directory=$BENCH
+stdout_logfile=$BENCH/logs/node-socketio.log
+stderr_logfile=$BENCH/logs/node-socketio.error.log
+SUP
+
+rm -f /etc/nginx/sites-enabled/default
+cat > /etc/nginx/conf.d/frappe.conf <<NGINX
+upstream frappe {
+    server 127.0.0.1:$GUNICORN_PORT fail_timeout=0;
+}
+upstream socketio-server {
+    server 127.0.0.1:$SOCKETIO_PORT fail_timeout=0;
+}
+server {
+    listen 127.0.0.1:$PORT;
+    root $BENCH/sites;
+    client_max_body_size 4G;
+
+    location /assets {
+        try_files \$uri =404;
+    }
+    location /socket.io {
+        proxy_pass http://socketio-server;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header X-Frappe-Site-Name chronos;
+        proxy_set_header Origin \$scheme://\$http_host;
+        proxy_set_header Host \$host;
+    }
+    location / {
+        try_files /chronos/public/\$uri @magic;
+    }
+    location @magic {
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Frappe-Site-Name chronos;
+        proxy_set_header Host \$host;
+        proxy_read_timeout 120;
+        proxy_redirect off;
+        proxy_pass http://frappe;
+    }
+}
+NGINX
+
+# 11. Keep a clean copy. Reset is: replace state with pristine.
+cp -a $STATE $PRISTINE
