@@ -1,3 +1,6 @@
 # Each runner puts seed/<year>.sql or .py at /museum/seed.* inside the year,
 # which can leave an empty mount-point file in the year folder.
 years/*/seed.*
+
+# Root filesystems, images and logs from proot/ (MUSEUM_RUN).
+/run/
