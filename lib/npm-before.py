@@ -57,8 +57,14 @@ class Registry(BaseHTTPRequestHandler):
                 "http://registry.npmjs.org/", HERE + "tarballs/")
         doc["versions"] = kept
         doc["time"] = {v: t for v, t in times.items() if v in kept}
+        # "latest" as of the cutoff: the highest stable version, but not from a
+        # line above today's "latest" (yarn publishes 2.x under its name, yet
+        # its "latest" has always been 1.x).
+        today = doc.get("dist-tags", {}).get("latest", "")
+        cap = version_key(today)[0] if today else None
         stable = [v for v in kept if "-" not in v] or list(kept)
-        doc["dist-tags"] = {"latest": max(stable, key=version_key)} if stable else {}
+        capped = [v for v in stable if cap is None or version_key(v)[0] <= cap] or stable
+        doc["dist-tags"] = {"latest": max(capped, key=version_key)} if capped else {}
         return json.dumps(doc).encode()
 
     def send(self, code, content_type, body):
