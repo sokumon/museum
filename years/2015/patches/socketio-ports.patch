@@ -1,0 +1,27 @@
+# Why: 2015's socketio.js hard-codes its port (3000) and the async Redis
+# broker's port (12311), and listens on every interface. Later years use the
+# same numbers, and years share the host network, so 2015 moves them to 9515
+# and 9315 (its port + 500 and + 300; frappe's Python side reads the Redis
+# port from common_site_config) and listens on loopback only.
+--- a/socketio.js	2026-12-13 12:46:00.021147387 +0000
++++ b/socketio.js	2026-12-13 13:12:35.982952784 +0000
+@@ -5,7 +5,7 @@
+ var fs = require('fs');
+ 
+ var redis = require("redis")
+-var subscriber = redis.createClient(12311);
++var subscriber = redis.createClient(9315);
+ 
+ var request = require('superagent')
+ var default_site;
+@@ -140,8 +140,8 @@
+ 
+ subscriber.subscribe("events");
+ 
+-http.listen(3000, function(){
+-  console.log('listening on *:3000');
++http.listen(9515, '127.0.0.1', function(){
++  console.log('listening on 127.0.0.1:9515');
+ });
+ 
+ function get_doc_room(socket, doctype, docname) {
