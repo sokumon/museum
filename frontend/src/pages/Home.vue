@@ -240,8 +240,6 @@ const themeMenu = computed(() =>
     <span class="text-ink-gray-4" aria-hidden="true">·</span>
     <Button variant="ghost" size="sm" label="How it works" route="/about" />
     <span class="text-ink-gray-4" aria-hidden="true">·</span>
-    <Button variant="ghost" size="sm" label="Variants" route="/ideas" />
-    <span class="text-ink-gray-4" aria-hidden="true">·</span>
     <Dropdown :options="themeMenu">
       <Button variant="ghost" size="sm" icon="lucide-sun-moon" aria-label="Theme" />
     </Dropdown>
