@@ -1,0 +1,14 @@
+# Why: 2013 hard-codes memcached at localhost:11211, and 2012 already uses that
+# port. Years share the host network, so 2013 moves to 9113 (its port + 100,
+# as specs/year-recipe.md asks). Nothing else changes.
+--- a/webnotes/__init__.py	2026-12-13 08:53:31.251507511 +0000
++++ b/webnotes/__init__.py	2026-12-13 08:53:31.254599791 +0000
+@@ -110,7 +110,7 @@
+ 	global _memc
+ 	if not _memc:
+ 		from webnotes.memc import MClient
+-		_memc = MClient(['localhost:11211'])
++		_memc = MClient(['localhost:9113'])
+ 	return _memc
+ 		
+ class DuplicateEntryError(Exception): pass
