@@ -108,7 +108,7 @@ mysqld_safe &
 while [ ! -S /var/run/mysqld/mysqld.sock ]; do sleep 1; done
 mysqladmin -u root password root
 # If a later step fails, stop the servers so the build ends instead of hanging.
-trap 'mysqladmin -u root -proot shutdown 2>/dev/null; pkill memcached' EXIT
+trap 'mysqladmin -u root -proot shutdown 2>/dev/null; pkill memcached; exit 1' EXIT
 
 # 6. The site, as bench new-site did, then ERPNext on it, then the assets.
 memcached -d -u memcache -l 127.0.0.1 -p $MEMCACHED_PORT -m 64
