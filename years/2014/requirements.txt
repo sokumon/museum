@@ -1,0 +1,37 @@
+# frappe v4.9.2 requirements.txt and erpnext v4.15.4 requirements.txt,
+# unpinned there, pinned here to the last release before 31 December 2014.
+# Ubuntu 12.04's Python can't reach today's PyPI (no TLS SNI), so
+# provision.sh downloads these with curl and pip installs them offline.
+chardet==2.3.0
+cssmin==0.2.0
+dropbox==2.2.0
+gunicorn==19.1.1
+httplib2==0.9
+Jinja2==2.7.3
+markdown2==2.3.0
+MarkupSafe==0.23
+pygeoip==0.3.2
+python-dateutil==2.3
+python-memcached==1.53
+pytz==2014.10
+six==1.8.0
+slugify==0.0.1
+termcolor==1.1.0
+Werkzeug==0.9.6
+semantic_version==2.3.1
+rauth==0.7.1
+requests==1.2.3
+celery==3.1.17
+redis==2.10.3
+selenium==2.44.0
+pdfkit==0.5.0
+Babel==1.3
+ipython==2.3.1
+Unidecode==0.04.17
+
+# What those pull in, pinned the same way.
+kombu==3.0.24
+billiard==3.3.0.19
+amqp==1.4.6
+anyjson==0.3.3
+urllib3==1.10
