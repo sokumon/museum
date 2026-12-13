@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import { ref } from 'vue'
 import DesktopNote from './components/DesktopNote.vue'
+
+// On a phone, the big-screen note covers the museum until it is dismissed.
+const noteOpen = ref(false)
 
 // Keyframes for the ticker and the warp. A prototype ships no CSS files,
 // so they are added once here.
@@ -34,7 +38,9 @@ if (typeof document !== 'undefined' && !document.getElementById('museum-keyframe
 <template>
   <!-- No toolbar: the lobby is the home, and every other page has breadcrumbs back. -->
   <div class="flex min-h-screen w-full flex-col bg-surface-base text-ink-gray-9">
-    <RouterView />
-    <DesktopNote />
+    <div class="contents" :inert="noteOpen">
+      <RouterView />
+    </div>
+    <DesktopNote v-model:open="noteOpen" />
   </div>
 </template>
