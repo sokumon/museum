@@ -18,7 +18,7 @@ mysqld_safe &
 while [ ! -S /var/run/mysqld/mysqld.sock ]; do sleep 1; done
 
 redis-server /etc/redis/museum.conf
-memcached -d -u memcache -l 127.0.0.1 -p 9116 -m 64
+memcached -d -u memcache -l 127.0.0.1 -p 9314 -m 64
 nginx
 
 exec supervisord -n -c /etc/supervisor/supervisord.conf
