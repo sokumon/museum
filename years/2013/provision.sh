@@ -88,7 +88,7 @@ CRON
 
 mysqladmin -u root -proot shutdown
 while [ -S /var/lib/mysql/mysql.sock ]; do sleep 1; done
-pkill memcached || true
+pkill -f "memcached .*-p 9113" || true   # only this year's: years share a process table
 
 # 8. Keep a clean copy. Reset is: replace state with pristine.
 cp -a $STATE $PRISTINE

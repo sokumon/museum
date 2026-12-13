@@ -108,7 +108,7 @@ mysqld_safe &
 while [ ! -S /var/run/mysqld/mysqld.sock ]; do sleep 1; done
 mysqladmin -u root password root
 # If a later step fails, stop the servers so the build ends instead of hanging.
-trap 'mysqladmin -u root -proot shutdown 2>/dev/null; pkill memcached; exit 1' EXIT
+trap 'mysqladmin -u root -proot shutdown 2>/dev/null; pkill -f "memcached .*-p $MEMCACHED_PORT"; exit 1' EXIT
 
 # 6. The site, as bench new-site did, then ERPNext on it, then the assets.
 memcached -d -u memcache -l 127.0.0.1 -p $MEMCACHED_PORT -m 64
@@ -124,7 +124,7 @@ cd $BENCH/sites
 
 mysqladmin -u root -proot shutdown
 while [ -S /var/run/mysqld/mysqld.sock ]; do sleep 1; done
-pkill memcached || true
+pkill -f "memcached .*-p $MEMCACHED_PORT" || true   # only this year's: years share a process table
 trap - EXIT
 
 # 8. Production, as bench setup production did: supervisor runs gunicorn,

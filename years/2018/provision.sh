@@ -157,7 +157,9 @@ mysqld_safe &
 while [ ! -S /var/run/mysqld/mysqld.sock ]; do sleep 1; done
 mysqladmin -u root password root
 # If a later step fails, stop the servers so the build ends instead of hanging.
-trap 'mysqladmin -u root -proot shutdown 2>/dev/null; pkill redis-server; exit 1' EXIT
+# Stop only this year's servers: years share a process table.
+stop_redis() { for p in $REDIS_CACHE_PORT $REDIS_QUEUE_PORT $REDIS_SOCKETIO_PORT; do redis-cli -p $p shutdown nosave 2>/dev/null; done; }
+trap 'mysqladmin -u root -proot shutdown 2>/dev/null; stop_redis; exit 1' EXIT
 
 # 8. The site, as bench new-site did, then ERPNext on it, then the assets.
 redis-server config/redis_cache.conf --daemonize yes
@@ -178,7 +180,7 @@ faketime '2018-06-08 09:00:00' ../env/bin/python /museum/seed.py
 
 mysqladmin -u root -proot shutdown
 while [ -S /var/run/mysqld/mysqld.sock ]; do sleep 1; done
-pkill redis-server || true
+stop_redis
 trap - EXIT
 
 # 10. Production, as bench setup production did: supervisor runs gunicorn,
