@@ -1,0 +1,14 @@
+# Why: realtime/index.js calls io.listen(port), which listens on every
+# interface. Years bind to loopback only (specs/year-recipe.md), so attach
+# socket.io to an http server listening on 127.0.0.1 at the same port.
+--- a/realtime/index.js	2026-12-13 17:20:21.591905855 +0000
++++ b/realtime/index.js	2026-12-13 17:20:21.637599241 +0000
+@@ -56,5 +56,7 @@
+ // =======================
+ 
+ let port = conf.socketio_port;
+-io.listen(port);
++const server = require("http").createServer();
++io.attach(server);
++server.listen(port, "127.0.0.1");
+ console.log("Realtime service listening on: ", port);
