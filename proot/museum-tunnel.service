@@ -1,0 +1,15 @@
+# A public link for the museum: a Cloudflare quick tunnel to nginx on :80.
+# The URL is random and changes on every restart: journalctl -u museum-tunnel
+# proot/install.sh fills in the user and the cloudflared path.
+[Unit]
+Description=Museum Cloudflare quick tunnel
+After=network-online.target nginx.service
+
+[Service]
+User=@USER@
+ExecStart=@CLOUDFLARED@ tunnel --no-autoupdate --url http://127.0.0.1:80
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

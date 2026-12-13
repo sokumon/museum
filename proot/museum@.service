@@ -1,0 +1,20 @@
+# One museum year, run under proot (a stand-in for systemd-nspawn).
+# systemctl start museum@2011   ->  runs years/2011/start.sh in its rootfs
+# proot/install.sh fills in the user and the paths.
+[Unit]
+Description=Museum year %i
+After=network.target
+
+[Service]
+User=@USER@
+# CentOS 6 keeps sed, date and friends in /bin and /sbin.
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=MUSEUM_RUN=@RUN@
+# 2011-2013 keep MySQL's socket here; a stale one stops mysqld from starting.
+ExecStartPre=/bin/rm -f @RUN@/m%i/var/lib/mysql/mysql.sock
+ExecStart=@MUSEUM@/proot/run.sh %i /bin/sh /museum/start.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
