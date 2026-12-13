@@ -1,0 +1,15 @@
+# Why: v11.0.3 calls super() with no arguments, which is Python 3 only, so
+# setting up a company on Python 2 fails (here: India's tax accounts).
+# Backport of ERPNext's own fix an hour after the tag: 12ec142a69,
+# "fix(multiple): syntax and patch", 2018-09-26.
+--- a/erpnext/accounts/doctype/account/account.py	2026-12-13 14:09:53.065524788 +0000
++++ b/erpnext/accounts/doctype/account/account.py	2026-12-13 14:09:53.095637779 +0000
+@@ -16,7 +16,7 @@
+ 		if frappe.local.flags.ignore_on_update:
+ 			return
+ 		else:
+-			super().on_update()
++			super(Account, self).on_update()
+ 
+ 	def onload(self):
+ 		frozen_accounts_modifier = frappe.db.get_value("Accounts Settings", "Accounts Settings",

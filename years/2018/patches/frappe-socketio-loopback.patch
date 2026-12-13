@@ -1,0 +1,14 @@
+# Why: socketio.js listens on every interface. Years bind to loopback only
+# (specs/year-recipe.md), so it listens on 127.0.0.1. Its port comes from
+# common_site_config.
+--- a/socketio.js	2026-12-13 13:55:02.321126270 +0000
++++ b/socketio.js	2026-12-13 13:55:02.324910277 +0000
+@@ -22,7 +22,7 @@
+ var subscriber = get_redis_subscriber();
+ 
+ // serve socketio
+-server.listen(conf.socketio_port, function () {
++server.listen(conf.socketio_port, '127.0.0.1', function () {
+ 	console.log('listening on *:', conf.socketio_port); //eslint-disable-line
+ });
+ 
