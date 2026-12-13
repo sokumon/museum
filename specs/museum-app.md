@@ -6,14 +6,13 @@ A Frappe app named `museum`, installed on a modern Frappe site that is the front
 
 | Route | Page | Data |
 |---|---|---|
-| `/` | The pile: a stack of prints, one per year, 2011 on top. Flick the top print away (drag, or ← →) to see the next year; it slides under the pile. Click a print, or Enter, to step into that year. Each print has the year's screen, a handwritten caption and an orange date stamp. | years, prints |
-| `/machine` | The time machine: "Take me to 2011." A ruler of sixteen year marks under the headline; the year flips as you move. Travel, or look under the hood. | years, curator status |
-| `/travel/<year>` | Travelling (the years roll back, the year's real processes start in order), Arrived, Queued, Couldn't start. | curator `travel`, `status` |
+| `/` | "Frappe and ERPNext, as they were in 2011." On arrival the year rolls back from the present to 2011 over real commits and lands on the first commit. Then the ruler fades in underneath: sixteen marks, drag or click or arrow keys, and the headline year follows it. Under the ruler, the era and one sentence about the year, and one button: Step into 2011. Clicking the headline year rolls it again. **No screenshot or preview of any year is shown here.** | years, commit samples |
+| `/travel/<year>` | Travelling (the years roll back, the year's real processes start in order), Arrived ("Welcome to 2011.", the login, Step inside — no preview of the screen), Queued, Couldn't start. | curator `travel`, `status` |
 | `/stack/<year>` | "What ran in 2014." Request path, processes, dependencies, with evidence. | `STACK.md` per year |
 | `/timeline` | Sixteen years as a list. | years |
 | `/about` | How the museum works. | static |
 
-Inside a year, the corner prints (see `routing.md`) move to the next or previous year, or back to the pile.
+The year's own UI is seen for the first time when you step inside: that is the reveal, so nothing before it shows the screen. Inside a year, the mini ruler (see `routing.md`) moves to any other year, or leaves the museum.
 
 No toolbar. Each page has one way back: an arrow in the corner, or Esc.
 
@@ -29,4 +28,4 @@ Whitelisted methods that forward to the curator socket: `museum.api.travel(year)
 
 ## Frontend
 
-Vue 3 + frappe-ui, served by the app as a single page at `/`. Semantic tokens only, light and dark themes, the keyframes and components from the prototype (`Photo`, `YearFlip`, `YearRuler`, `StackPanel`, `EraWindow`, `CommitTicker`). The corner prints are a separate plain-JS file, `corner.js`.
+Vue 3 + frappe-ui, served by the app as a single page at `/`. Semantic tokens only, light and dark themes, the keyframes and components from the prototype (`YearFlip`, `YearRuler`, `StackPanel`, `CommitTicker`). The mini ruler is a separate plain-JS file, `corner.js`.

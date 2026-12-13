@@ -23,10 +23,3 @@ The data model changed over the years, so the seed is written per period, not pe
 
 Each script is idempotent and runs during `provision.sh`, before the `pristine` copy.
 
-## Prints
-
-After seeding, capture each year's photo for the pile and the corner prints:
-
-- Headless Chrome against the awake year, at 1120 × 700: the login page, and once logged in, the Sales Invoice list.
-- Save as `museum/public/prints/<year>-login.webp` and `<year>-desk.webp`, under 150 KB each.
-- Prints are taken from `pristine`, so they show the seed, never a visitor's changes. Retake them whenever a year's recipe changes.

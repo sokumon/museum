@@ -30,15 +30,13 @@ Frappe has assumed it lives at `/` for most of its history. Per year, in this or
 
 Cookies from different years must not collide: every year's cookies are scoped to `/<year>/` by `proxy_cookie_path`, and session cookie names stay as the year set them.
 
-## The corner prints
+## The mini ruler
 
-Every year's pages carry one piece of the museum: a small stack of prints in the bottom-right corner. The top print is the next year; taking it moves you there. Next to it are a button back to the previous year and a button back to the pile. Keys: `]` next, `[` previous, `Esc` the pile.
+Every year's pages carry one piece of the museum: the same year picker as the home page, folded small at the bottom centre. Closed, it is the current year and sixteen ticks. Open, it is the full ruler with "Go to 2015" and "Leave the museum". Keys: `]` next year, `[` previous year, `Esc` closes it or leaves. It ignores keys while focus is in an input.
 
-- nginx injects it into each year's HTML responses: `sub_filter '</body>' '<script src="/assets/museum/corner.js" defer></script></body>';` with `sub_filter_once on;` and `proxy_set_header Accept-Encoding "";` so the response is not compressed before the filter sees it. `sub_filter_types text/html;`.
-- `corner.js` is one self-contained file from the `museum` app: no framework, no dependency on the page's own jQuery or CSS. It draws into a shadow root so period styles cannot reach it, and reads the year from `location.pathname`.
-- It runs in the visitor's modern browser, so modern JS is fine; only the page around it is old. It must not touch the page's globals or listen to keys while focus is in an input.
-- Moving to another year is a plain navigation to `/<year>/`; if that year is asleep, routing sends the visitor to `/travel/<year>` as above.
-- The prints are small screenshots from `seed.md`'s capture step, served from `/assets/museum/prints/<year>-desk.webp`.
+- nginx injects it into each year's HTML responses: `sub_filter '</body>' '<script src="/assets/museum/corner.js" defer></script></body>';` with `sub_filter_once on;`, `sub_filter_types text/html;`, and `proxy_set_header Accept-Encoding "";` so the response is not compressed before the filter sees it.
+- `corner.js` is one self-contained file from the `museum` app with no dependency on the page's own jQuery or CSS. It draws into a shadow root so period styles cannot reach it, reads the year from `location.pathname`, and must not touch the page's globals. It runs in the visitor's modern browser, so modern JS is fine; only the page around it is old.
+- Going to another year is a plain navigation to `/<year>/`; if that year is asleep, routing sends the visitor to `/travel/<year>` as above.
 
 ## Later
 
