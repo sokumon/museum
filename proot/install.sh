@@ -25,6 +25,17 @@ for f in museum@.service museum-tunnel.service; do
 done
 systemctl daemon-reload
 
+# nginx serves the front door straight from this checkout, as its own user.
+# A home folder is often closed to other users (mode 750), which nginx then
+# reports as 500 "Permission denied". Stop here with the fix instead.
+W=$(sed -n 's/^user \([^ ;]*\).*/\1/p' /etc/nginx/nginx.conf); W=${W:-www-data}
+if ! su -s /bin/sh $W -c "test -r $M/frontend/dist/index.html"; then
+    echo "nginx (user $W) can't read $M/frontend/dist/index.html." >&2
+    echo "Build it (cd frontend && npm ci && npm run build), and let $W pass through" >&2
+    echo "the folders above it, e.g.: chmod o+x ~$U" >&2
+    exit 1
+fi
+
 sed -e "s|@MUSEUM@|$M|g" $M/nginx/site.conf > /etc/nginx/sites-available/museum
 ln -sf /etc/nginx/sites-available/museum /etc/nginx/sites-enabled/museum
 # years.conf includes it by this name, for the island on every year (nginx/inside.conf).

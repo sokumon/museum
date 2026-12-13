@@ -9,6 +9,7 @@ The year recipes don't change. `provision.sh` and `start.sh` run inside the root
 Requirements: Linux x86-64, systemd, nginx, curl, python3, sudo. For a public link, also cloudflared.
 
 ```
+(cd frontend && npm ci && npm run build)   # the front door, served by nginx
 sudo proot/install.sh $USER      # proot, the systemd units, the nginx site
 proot/build.sh 2011              # about 5 to 60 minutes per year
 sudo systemctl enable --now museum@2011
@@ -17,7 +18,9 @@ sudo systemctl enable --now museum-tunnel   # optional public link
 journalctl -u museum-tunnel | grep trycloudflare.com
 ```
 
-Then open `http://<host>/2011/`.
+Then open `http://<host>/`.
+
+nginx reads the front door straight from this checkout, as its own user (usually `www-data`). If the checkout is in a home folder closed to other users, `install.sh` stops and says so. `chmod o+x ~` lets nginx pass through the folder without being able to list it.
 
 ## The scripts
 
