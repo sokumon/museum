@@ -4,7 +4,7 @@ Every year of Frappe and ERPNext, from the first commit in June 2011 to today, s
 
 This repository holds the recipes that rebuild each year, the curator that wakes and sleeps them, and the `museum` Frappe app that is the front door.
 
-Status: specification. Nothing is built yet. Start with [SPEC.md](SPEC.md).
+Status: all sixteen years are built, each with a `STACK.md`. They run under the proot runner ([proot/README.md](proot/README.md)), which runs each year as an ordinary user, without nspawn or Docker. Not built yet: the nspawn and Docker runners, the curator, and the `museum` app. Start with [SPEC.md](SPEC.md).
 
 | Spec | What it covers |
 |---|---|
